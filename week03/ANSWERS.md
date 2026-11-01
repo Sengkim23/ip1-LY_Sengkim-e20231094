@@ -1,0 +1,11 @@
+# Week 3 answers
+
+1. Array index as :key while the list is filtered. The index is a position, not an identity. When the list is filtered, the card that used to be at index 2 may now sit at index 0, so Vue reuses the component instance for the wrong event. Local state such as an open details panel then stays at the old position and appears on a different event. With :key="e.id", each state follows its own event.
+
+2. Why visible is a computed and not a function in the template. A computed is cached: it only recalculates when search, category or events change, and the template reads the stored result. A function called from the template runs again on every re-render, even when the re-render has nothing to do with the filter. While you type in the search box it makes little difference for 6 events, but with a big list the function would redo the whole filter on every unrelated update.
+
+3. Why EventCard emits book instead of changing event.booked. First, props are read-only: data flows down and a child must not mutate what its parent owns, otherwise it is hard to know who changed a value. Second, the card does not know what "book" means (check capacity, record my bookings, save to storage, call an API later). The parent decides, so the card stays simple, reusable and easy to test.
+
+4. const { booked } = reactive(event); booked++ does not update the page. Destructuring copies the plain number out of the reactive object. booked is now an ordinary local variable with no link to the proxy, so changing it triggers nothing and the original event.booked is unchanged. Reactivity works through property access on the proxy (event.booked++), or with toRefs/toRef.
+
+5. Where myBookings lives. In App.vue, because App owns the events data and it is the component that handles onBook. The header (in App) needs the count, and booking must change both events and myBookings together. If it lived in EventCard or EventList, the state would be duplicated per card or hidden from the header, and filtering could destroy it when cards are removed from the list.
